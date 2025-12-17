@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<title>Bullinq Quiz Oyunu</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f4f6f8;
+}
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:20px;
+  display:flex;
+  gap:30px;
+}
+.left{flex:2}
+.right{flex:1;text-align:center}
+.hidden{display:none}
+
+input,button{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+}
+button{
+  background:#2563eb;
+  color:#fff;
+  border:none;
+  cursor:pointer;
+}
+button:hover{background:#1e40af}
+
+.answer{
+  background:#e5e7eb;
+  padding:10px;
+  margin:6px 0;
+  cursor:pointer;
+}
+.answer.correct{background:#22c55e;color:#fff}
+.answer.wrong{background:#ef4444;color:#fff}
+
+.timer{font-weight:bold;margin-bottom:10px}
+
+/* SVG hissələr */
+.part{opacity:0;transition:.4s}
+.part.active{opacity:1}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="left">
+
+<div id="start">
+  <h2>Quiz Oyunu</h2>
+  <input id="inpName" placeholder="Ad">
+  <input id="inpSurname" placeholder="Soyad">
+  <input id="inpGroup" placeholder="Qrup nömrəsi">
+  <button onclick="startGame()">Oyuna başla</button>
+</div>
+
+<div id="game" class="hidden">
+  <div class="timer">Vaxt: <span id="time">20:00</span></div>
+  <h3 id="question"></h3>
+  <div id="answers"></div>
+</div>
+
+</div>
+
+<div class="right">
+<h4>İnsan fiquru</h4>
+
+<svg width="220" height="420" viewBox="0 0 220 420">
+  <circle id="p1" class="part" cx="110" cy="50" r="28" fill="#fde68a"/>
+  <text id="p15" class="part" x="92" y="58" font-size="26">🧠</text>
+
+  <rect id="p2" class="part" x="85" y="80" width="50" height="90" rx="10" fill="#93c5fd"/>
+  <rect id="p3" class="part" x="100" y="65" width="20" height="15" fill="#fde68a"/>
+
+  <line id="p4" class="part" x1="85" y1="100" x2="45" y2="150" stroke="#60a5fa" stroke-width="8"/>
+  <line id="p5" class="part" x1="135" y1="100" x2="175" y2="150" stroke="#60a5fa" stroke-width="8"/>
+
+  <circle id="p6" class="part" cx="42" cy="155" r="7" fill="#fde68a"/>
+  <circle id="p7" class="part" cx="178" cy="155" r="7" fill="#fde68a"/>
+
+  <line id="p8" class="part" x1="100" y1="170" x2="80" y2="260" stroke="#2563eb" stroke-width="10"/>
+  <line id="p9" class="part" x1="120" y1="170" x2="140" y2="260" stroke="#2563eb" stroke-width="10"/>
+
+  <rect id="p10" class="part" x="70" y="260" width="30" height="10" fill="#1e40af"/>
+  <rect id="p11" class="part" x="140" y="260" width="30" height="10" fill="#1e40af"/>
+
+  <circle id="p12" class="part" cx="80" cy="230" r="6" fill="#1e40af"/>
+  <circle id="p13" class="part" cx="140" cy="230" r="6" fill="#1e40af"/>
+
+  <line id="p14" class="part" x1="110" y1="90" x2="110" y2="150" stroke="#1e3a8a" stroke-width="2"/>
+</svg>
+</div>
+
+</div>
+
+<script>
+const inpName=document.getElementById("inpName");
+const inpSurname=document.getElementById("inpSurname");
+const inpGroup=document.getElementById("inpGroup");
+
+/* ===== 30 SUAL – TAM ===== */
+const questions = [
+{q:"Bullinqə məruz qalan şagirdin emosiyalarının valideyn tərəfindən qəbul edilməsi hansı psixososial mexanizmi gücləndirir?",a:["Davranış nəzarətini","Emosional təhlükəsizlik hissini","Sosial təcridi","İntizam məsuliyyətini"],c:1},
+{q:"Valideynin “sən çox həssassan” deyə uşağı günahlandırması hansı nəticəyə səbəb ola bilər?",a:["Özünəinamın artması","İkincil viktimləşmə","Sosial adaptasiya","Münaqişənin azalması"],c:1},
+{q:"Asertiv davranışın əsas fərqləndirici xüsusiyyəti hansıdır?",a:["Aqressiv üstünlük","Passiv uyğunlaşma","Hüquqları qoruyaraq özünü ifadə etmə","Fiziki müdafiə"],c:2},
+{q:"Ailənin bullinq faktını gizlətməsi daha çox hansı risklə əlaqəlidir?",a:["Zorakının məsuliyyətə cəlb olunması","Problemin xronikləşməsi","Məktəb–ailə əməkdaşlığı","Sosial dəstəyin artması"],c:1},
+{q:"Qurbana yeni sosial bacarıqların öyrədilməsi hansı müdaxilə səviyyəsinə aiddir?",a:["Repressiv","Profilaktik","Reabilitativ","Passiv"],c:2},
+{q:"Ailənin uşağa “kömək istəmək zəiflik deyil” mesajı verməsi nəyi təşviq edir?",a:["Asılılıq davranışını","Sosial dəstək axtarışını","Aqressiv cavabı","Təcridolmanı"],c:1},
+{q:"Bullinq qurbanlarının tez-tez introvert olması hansı nəticə ilə əlaqələndirilir?",a:["Yüksək aqressiya","Effektiv müqavimət","Aşağı özünə hörmət","Liderlik bacarığı"],c:2},
+{q:"Riskli situasiyanı vaxtında tərk etmək bacarığı hansı anlayışa daxildir?",a:["Qaçınma","Real təhlükə qiymətləndirməsi","Sosial passivlik","Müdafiəsizlik"],c:1},
+{q:"Valideynin dərhal zorakını cəzalandırmağı tələb etməsi hansı problemi yarada bilər?",a:["Hadisənin obyektiv araşdırılmaması","Qurbanın güclənməsi","Zorakılığın azalması","Məktəbin məsuliyyətinin artması"],c:0},
+{q:"Ailənin məktəblə əməkdaşlıq etməsi hansı modeli əks etdirir?",a:["Reaktiv yanaşma","Sistemli psixososial yanaşma","Cəza yönümlü model","Fərdi izolyasiya modeli"],c:1},
+
+{q:"Qurbanın özünü günahlandırması daha çox hansı psixoloji vəziyyətlə bağlıdır?",a:["Özünütənqid","Travma sonrası adaptasiya","Öyrənilmiş acizlik","Sosial məsuliyyət"],c:2},
+{q:"Valideyn–uşaq münasibətində empatik ünsiyyət nəyi azaldır?",a:["Sosial əlaqələri","Stress və qorxu səviyyəsini","Münaqişə ehtimalını","Akademik motivasiyanı"],c:1},
+{q:"Fərdi psixoloji dəstəyin əsas çatışmazlığı nədir?",a:["Effektiv olmaması","Məktəb mühitinə transferin çətinliyi","Uşağın inkişafına zərər verməsi","Valideyn iştirakının artması"],c:1},
+{q:"Qrup əsaslı müdaxilənin üstünlüyü nədir?",a:["Riskin artması","Real mühitdə tətbiq imkanı","Qurbanın təcridi","Nəzəri biliklə məhdudlaşma"],c:1},
+{q:"Ailə dəstəyinin olmaması bullinq qurbanında hansı nəticəyə səbəb ola bilər?",a:["Dözümlülüyün artması","Sosial güclənmə","Uzunmüddətli psixoloji zərər","Liderlik bacarığı"],c:2},
+
+{q:"Bullinq barədə məlumatın çoxmənbəli toplanmasının əsas üstünlüyü nədir?",a:["Prosesin uzanması","Obyektivliyin artması","Məsuliyyətin azalması","Məxfiliyin pozulması"],c:1},
+{q:"Qurbanın özü məlumat verdikdə əsas risk hansıdır?",a:["Hadisənin gizlədilməsi","Yenidən hədəf alınma qorxusu","Məktəbin məsuliyyəti","Sosial dəstəyin artması"],c:1},
+{q:"Müəllim müşahidələrinin qərəzli ola bilməsinin səbəbi nədir?",a:["Vaxt azlığı","Şagirdlə əvvəlki münasibətlər","Qaydaların olmaması","Valideyn təzyiqi"],c:1},
+{q:"Bullinq hesabatlarının kimə yönləndirilməsi məktəb siyasətinə görə nəyi təmin edir?",a:["Subyektiv qərarları","Məsuliyyət bölgüsünü","Cəzasızlığı","Hadisənin unudulmasını"],c:1},
+{q:"Məsləhətçinin “etibarlı şəxs” kimi rolu nəyi artırır?",a:["Şagirdlərin susqunluğunu","Məlumatın açıqlanma ehtimalını","Zorakının cəsarətini","Valideyn narazılığını"],c:1},
+
+{q:"“Başqasını satmaq olmaz” düşüncəsi hansı anlayışla bağlıdır?",a:["Sosial empatiya","Yanlış kollektiv norma","Hüquqi məsuliyyət","Etik davranış"],c:1},
+{q:"Valideynlərin gec müraciəti məktəbdə hansı çətinlik yaradır?",a:["Erkən müdaxiləni çətinləşdirir","Etik qaydaları pozur","Qurbanı gücləndirir","Zorakını uzaqlaşdırır"],c:0},
+{q:"İcma üzvlərindən gələn məlumatlar əsasən hansı risk zonasını göstərir?",a:["Ev mühiti","Məktəbə gediş-gəliş marşrutları","Sinif otağı","Onlayn dərs"],c:1},
+{q:"Bullinq hadisəsinin sənədləşdirilməsində hansı prinsip əsasdır?",a:["Emosional yanaşma","Seçici qeydiyyat","Faktların dəqiqliyi","Qeyri-rəsmilik"],c:2},
+{q:"Sənədləşmənin əsas məqsədi nədir?",a:["Cəza mexanizmi yaratmaq","Hüquqi və peşəkar əsas formalaşdırmaq","Hadisəni uzatmaq","Valideyni günahlandırmaq"],c:1},
+
+{q:"Bullinq hadisəsinin ciddiliyi hansı meyarla birbaşa bağlıdır?",a:["Zorakının yaşı","Qurbanın psixososial vəziyyəti","Məktəbin reputasiyası","Hadisənin sayı"],c:1},
+{q:"Zorakının vurduğu zərəri qəbul etməməsi nəyi göstərir?",a:["Adaptiv davranış","Riskin davam etmə ehtimalını","Sosial məsuliyyəti","Barışığa hazır olmasını"],c:1},
+{q:"Müəllimin ilkin olaraq “əhəmiyyətsiz” saydığı hadisənin sonradan ciddi çıxması nəyi göstərir?",a:["Siyasətin zəifliyini","Davamlı monitorinqin vacibliyini","Cəzanın effektivliyini","Valideyn məsuliyyətini"],c:1},
+{q:"Bullinqə qarşı etik yanaşmanın əsas prinsipi nədir?",a:["Məxfilik və uşağın rifahı","Sürətli cəza","Hadisənin gizlədilməsi","Formal prosedur"],c:0},
+{q:"Bullinq hallarına sistemli yanaşma nəyi hədəfləyir?",a:["Təkcə zorakını","Yalnız qurbanı","Məktəb mühitinin ümumi transformasiyasını","Valideyn məsuliyyətini"],c:2}
+];
+
+/* ===== OYUN ===== */
+let selected=[],index=0,correct=0,time=1200,timer;
+
+function startGame(){
+  if(!inpName.value.trim()||!inpSurname.value.trim()||!inpGroup.value.trim()){
+    alert("Bütün sahələri doldurun");
+    return;
+  }
+  selected=[...questions].sort(()=>Math.random()-0.5).slice(0,15);
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  startTimer();
+  showQuestion();
+}
+
+function startTimer(){
+  timer=setInterval(()=>{
+    time--;
+    let m=Math.floor(time/60),s=time%60;
+    document.getElementById("time").textContent=`${m}:${s<10?'0':''}${s}`;
+  },1000);
+}
+
+function showQuestion(){
+  if(index>=15){
+    clearInterval(timer);
+    alert("Oyun bitdi. Düz cavab sayı: "+correct);
+    return;
+  }
+  let q=selected[index];
+  question.textContent=(index+1)+". "+q.q;
+  answers.innerHTML="";
+  q.a.forEach((ans,i)=>{
+    let d=document.createElement("div");
+    d.className="answer";
+    d.textContent=ans;
+    d.onclick=()=>check(i,q.c,d);
+    answers.appendChild(d);
+  });
+}
+
+function check(i,c,el){
+  if(i===c){
+    el.classList.add("correct");
+    correct++;
+    let part=document.getElementById("p"+correct);
+    if(part) part.classList.add("active");
+  }else{
+    el.classList.add("wrong");
+  }
+  setTimeout(()=>{index++;showQuestion();},700);
+}
+</script>
+</body>
+</html>
